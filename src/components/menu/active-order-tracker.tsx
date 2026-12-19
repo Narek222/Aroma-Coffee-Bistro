@@ -114,11 +114,11 @@ export function ActiveOrderTracker({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          tableNumber: order.table,
+          ...(order.table ? { tableNumber: order.table } : {}),
           // Optional: legacy orders may not have a generated number. The API
           // then falls back to the table label in the Telegram alert.
-          orderNumber: order.number > 0 ? order.number : undefined,
-          rating,
+          ...(order.number > 0 ? { orderNumber: order.number } : {}),
+          rating: Number(rating),
           comment: comment.trim(),
         }),
       });
@@ -127,7 +127,9 @@ export function ActiveOrderTracker({
       } | null;
 
       if (!response.ok) {
-        throw new Error(payload?.error ?? t.tracker.feedbackError);
+        throw new Error(
+          payload?.error || t.tracker.feedbackError || "Չհաջողվեց ուղարկել գնահատականը։",
+        );
       }
 
       setSubmitted(true);
