@@ -115,7 +115,9 @@ export function ActiveOrderTracker({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tableNumber: order.table,
-          orderNumber: order.number,
+          // Optional: legacy orders may not have a generated number. The API
+          // then falls back to the table label in the Telegram alert.
+          orderNumber: order.number > 0 ? order.number : undefined,
           rating,
           comment: comment.trim(),
         }),

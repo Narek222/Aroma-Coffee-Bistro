@@ -394,7 +394,11 @@ export async function POST(request: Request) {
         note,
         status: "Նոր",
       })
-      .select("*")
+      // Returning the inserted row (including the database-generated
+      // order_number) keeps the client's active order state in sync.
+      .select(
+        "id, order_number, table_number, items, total_price, note, status, created_at",
+      )
       .single();
 
     if (error || !data) {
@@ -439,6 +443,7 @@ export async function POST(request: Request) {
       {
         ok: true,
         telegramSent: telegram.ok,
+        orderNumber: order.order_number,
         order,
       },
       { status: 201 },

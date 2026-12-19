@@ -447,7 +447,7 @@ export function CafeProvider({ children }: { children: ReactNode }) {
           }),
         });
         const payload = (await response.json().catch(() => null)) as
-          | { order?: OrderRow; error?: string }
+          | { order?: OrderRow; orderNumber?: number; error?: string }
           | null;
 
         if (!response.ok || !payload?.order) {
@@ -456,7 +456,16 @@ export function CafeProvider({ children }: { children: ReactNode }) {
           );
         }
 
-        const order = mapOrderRow(payload.order);
+        // Prefer the order_number stored in the returned row, with the
+        // top-level response value as a fallback, so the active order always
+        // displays the database-generated number.
+        const order = mapOrderRow({
+          ...payload.order,
+          order_number:
+            Number(payload.order.order_number) ||
+            Number(payload.orderNumber) ||
+            0,
+        });
         setState((prev) => ({
           ...prev,
           cart: [],
